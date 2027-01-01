@@ -1,0 +1,42 @@
+==================
+Empty system
+==================
+
+#system Update {
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body)))
+
+==================
+System with C++ declarations
+==================
+
+#system Update {
+    float deltaTime = 0.016f;
+
+    void update() {
+        // Ordinary C++ code
+    }
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (identifier)
+          (number_literal)))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (identifier)
+          (parameter_list))
+        (compound_statement
+          (comment))))))

@@ -1,0 +1,187 @@
+==================
+World with read-only components
+==================
+
+#system Movement {
+    #World<Velocity as v, Position as p> {
+        p.x += v.x;
+        p.y += v.y;
+    }
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body
+      (pec_world_iterator
+        (pec_world_iterator_component_list
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier))
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier))))
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier)))))))))
+
+==================
+World with mutable component
+==================
+
+#system Movement {
+    #World<Velocity as v, mod Position as p> {
+        p.x += v.x;
+        p.y += v.y;
+    }
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body
+      (pec_world_iterator
+        (pec_world_iterator_component_list
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier))
+          (pec_world_iterator_component
+            (pec_world_iterator_component_access)
+            (type_descriptor
+              (type_identifier))
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier))))
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier)))))))))
+
+==================
+World with multiple components
+==================
+
+#system Physics {
+    #World<
+        Position as p,
+        Velocity as v,
+        mod Acceleration as a
+    > {
+        a.x = v.x;
+        a.y = v.y;
+    }
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body
+      (pec_world_iterator
+        (pec_world_iterator_component_list
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier))
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier))
+          (pec_world_iterator_component
+            (pec_world_iterator_component_access)
+            (type_descriptor
+              (type_identifier))
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier))))
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (field_expression
+                (identifier)
+                (field_identifier)))))))))
+
+==================
+Multiple worlds in one system
+==================
+
+#system Update {
+    #World<Position as p> {
+        p.x += 1.0f;
+    }
+
+    #World<Velocity as v> {
+        v.x *= 0.5f;
+    }
+}
+---
+
+(translation_unit
+  (pec_system_declaration
+    (identifier)
+    (pec_system_body
+      (pec_world_iterator
+        (pec_world_iterator_component_list
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (number_literal)))))
+      (pec_world_iterator
+        (pec_world_iterator_component_list
+          (pec_world_iterator_component
+            (type_descriptor
+              (type_identifier))
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (number_literal))))))))

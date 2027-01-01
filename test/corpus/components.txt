@@ -1,0 +1,80 @@
+==================
+Simple component
+==================
+
+#component Position {
+    float x;
+    float y;
+}
+---
+
+(translation_unit
+  (pec_component_declaration
+    (identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)))))
+
+==================
+Component with multiple field types
+==================
+
+#component EntityData {
+    int health;
+    float speed;
+    bool active;
+}
+---
+
+(translation_unit
+  (pec_component_declaration
+    (identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)))))
+
+==================
+Multiple components
+==================
+
+#component Position {
+    float x;
+    float y;
+}
+
+#component Velocity {
+    float x;
+    float y;
+}
+---
+
+(translation_unit
+  (pec_component_declaration
+    (identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
+  (pec_component_declaration
+    (identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)))))
