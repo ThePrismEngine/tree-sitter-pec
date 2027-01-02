@@ -5,7 +5,8 @@
     "generate": "tree-sitter generate",
     "test": "tree-sitter test",
     "build": "tree-sitter build",
-    "check": "tree-sitter generate && tree-sitter test && tree-sitter build"
+    "check": "tree-sitter generate && tree-sitter test && tree-sitter build",
+    "sync:cpp-scanner": "node scripts/sync-cpp-scanner.js"
   },
   "keywords": [],
   "author": "",

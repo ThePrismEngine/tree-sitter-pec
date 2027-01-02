@@ -13,4 +13,4 @@
 #define tree_sitter_cpp_external_scanner_deserialize \
     tree_sitter_pec_external_scanner_deserialize
 
-#include "../node_modules/tree-sitter-cpp/src/scanner.c"
+#include "tree_sitter_cpp_scanner.c"
