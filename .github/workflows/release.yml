@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  validate:
     runs-on: ubuntu-latest
 
     steps:
@@ -47,10 +47,127 @@ jobs:
             --output=tree-sitter-pec-${GITHUB_REF_NAME}.zip \
             HEAD
 
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-archive
+          path: tree-sitter-pec-${{ github.ref_name }}.zip
+          if-no-files-found: error
+
+  python-wheels:
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+            arch: x86_64
+          - os: ubuntu-24.04
+            platform: linux-aarch64
+            arch: aarch64
+          - os: windows-2022
+            platform: windows-amd64
+            arch: AMD64
+          - os: windows-2022
+            platform: windows-arm64
+            arch: ARM64
+          - os: macos-14
+            platform: macos-universal2
+            arch: universal2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU for Linux ARM64
+        if: matrix.platform == 'linux-aarch64'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install cibuildwheel
+        run: python -m pip install --upgrade cibuildwheel
+
+      - name: Build wheels
+        env:
+          CIBW_ARCHS_LINUX: ${{ startsWith(matrix.platform, 'linux-') && matrix.arch || '' }}
+          CIBW_ARCHS_WINDOWS: ${{ startsWith(matrix.platform, 'windows-') && matrix.arch || '' }}
+          CIBW_ARCHS_MACOS: ${{ startsWith(matrix.platform, 'macos-') && matrix.arch || '' }}
+        run: python -m cibuildwheel --output-dir wheelhouse
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  python-sdist:
+    needs: validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build source distribution
+        run: |
+          python -m pip install --upgrade build
+          python -m build --sdist --outdir dist
+
+      - name: Verify source distribution contains vendored scanner
+        run: |
+          python - <<'PY'
+          import tarfile
+          from pathlib import Path
+
+          archives = list(Path("dist").glob("*.tar.gz"))
+          assert len(archives) == 1, archives
+          with tarfile.open(archives[0]) as archive:
+              matches = [
+                  name for name in archive.getnames()
+                  if name.endswith("/src/tree_sitter_cpp_scanner.c")
+              ]
+              assert len(matches) == 1, matches
+          PY
+
+      - name: Upload source distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: [validate, python-wheels, python-sdist]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lah release-assets
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "tree-sitter-pec-${GITHUB_REF_NAME}.zip" \
+            release-assets/* \
             --generate-notes
