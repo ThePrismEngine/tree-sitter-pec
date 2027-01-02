@@ -100,9 +100,6 @@ jobs:
           - os: ubuntu-24.04
             platform: linux-s390x
             arch: s390x
-          - os: ubuntu-24.04
-            platform: linux-riscv64
-            arch: riscv64
           - os: windows-2022
             platform: windows-amd64
             arch: AMD64
@@ -124,7 +121,7 @@ jobs:
         if: startsWith(matrix.platform, 'linux-') && matrix.arch != 'x86_64' && matrix.arch != 'i686'
         uses: docker/setup-qemu-action@v3
         with:
-          platforms: arm,arm64,ppc64le,s390x,riscv64
+          platforms: arm,arm64,ppc64le,s390x
 
       - name: Setup Python
         uses: actions/setup-python@v5
