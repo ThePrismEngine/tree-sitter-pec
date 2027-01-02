@@ -36,4 +36,27 @@ jobs:
         run: npm run build
 
       - name: Check generated files
-        run: git diff --exit-code -- src/
+        run: |
+          # tree-sitter-cli 0.27.3 intentionally changes the GCC pragma in parser.c
+          # to preserve jump tables. Validate that this is the only parser.c diff.
+          git diff --exit-code -- src/ ':!src/parser.c'
+          python - <<'PY'
+          import subprocess
+
+          diff = subprocess.check_output(
+              ["git", "diff", "--unified=0", "--", "src/parser.c"],
+              text=True,
+          )
+          changed_lines = [
+              line for line in diff.splitlines()
+              if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))
+          ]
+          expected = [
+              '-#pragma GCC optimize ("O0")',
+              '+#pragma GCC optimize ("O0", "jump-tables")',
+          ]
+          if changed_lines != expected:
+              raise SystemExit(
+                  "Unexpected generated changes in src/parser.c:\n" + diff
+              )
+          PY
