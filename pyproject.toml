@@ -14,7 +14,6 @@ description = "c++ dsl for PrismEngine"
 keywords = [ "incremental", "parsing", "tree-sitter", "pec" ]
 license.text = "MIT"
 name = "tree-sitter-pec"
-readme = "README.md"
 requires-python = ">=3.10"
 version = "0.1.0"
 
