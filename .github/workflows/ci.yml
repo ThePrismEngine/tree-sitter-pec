@@ -79,10 +79,16 @@ jobs:
           python -m venv /tmp/pec-venv
           /tmp/pec-venv/bin/python -m pip install --no-deps dist/*.whl
           /tmp/pec-venv/bin/python - <<'PY'
+          import ctypes
           import tree_sitter_pec
 
           capsule = tree_sitter_pec.language()
           assert capsule is not None
-          assert capsule.name == "tree_sitter.Language"
+
+          is_valid = ctypes.pythonapi.PyCapsule_IsValid
+          is_valid.argtypes = [ctypes.py_object, ctypes.c_char_p]
+          is_valid.restype = ctypes.c_int
+          assert is_valid(capsule, b"tree_sitter.Language") == 1
+
           print("Python wheel import and language capsule: OK")
           PY
