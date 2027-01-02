@@ -109,7 +109,7 @@ jobs:
           - os: windows-2022
             platform: windows-arm64
             arch: ARM64
-          - os: macos-14
+          - os: macos-15
             platform: macos-universal2
             arch: universal2
 
