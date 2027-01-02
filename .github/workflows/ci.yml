@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check vendored C++ scanner
+        run: npm run sync:cpp-scanner -- --check
+
       - name: Generate parser
         run: npm run generate
 
